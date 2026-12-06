@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dynamic GitHub Profile README & Animated SVG Generator for @mhmnr.
+"""Dynamic GitHub Profile README & Animated SVG Generator for @MHMNR.
 
 Zero third-party dependencies (pure Python 3 stdlib) so GitHub Actions runs in
 seconds without pip install. Fetches live GitHub profile data, avatar (inlined
@@ -14,7 +14,6 @@ Usage:
 from __future__ import annotations
 
 import base64
-import datetime
 import html
 import json
 import math
@@ -161,12 +160,12 @@ query($login: String!) {
 
 def load_config() -> dict[str, Any]:
     defaults = {
-        "username": "mhmnr",
+        "username": "MHMNR",
         "display_name_override": "",
-        "bio_override": "",
-        "status_label": "ARCHITECTING OLVEX",
-        "tech_subtitle": "Qt 6 QML · Quickshell · Linux Desktop",
-        "transmission_note": "open for QML & systems",
+        "bio_override": "Hyprland & Qt 6 / QML Developer — Currently building Olvex.",
+        "status_label": "WORKING ON OLVEX",
+        "tech_subtitle": "Qt 6 QML · Quickshell · Hyprland · Arch Linux",
+        "transmission_note": "Open to QML, Wayland & Linux Systems",
         "max_featured_repos": 0,
         "exclude_repos": [],
         "max_commits_on_monitor": 10,
@@ -186,10 +185,14 @@ def truncate(text: str, limit: int) -> str:
     text = " ".join((text or "").split())
     if len(text) <= limit:
         return text
-    return text[: max(1, limit - 1)].rstrip() + "…"
+    cut = text[: max(1, limit - 1)].rstrip(" ,;:-")
+    # Prefer breaking cleanly on a word boundary if it doesn't lose too much text
+    if " " in cut and len(cut.rsplit(" ", 1)[0]) >= int(limit * 0.65):
+        cut = cut.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return cut + "…"
 
 
-def wrap_two_lines(text: str, max_chars: int = 34) -> tuple[str, str]:
+def wrap_two_lines(text: str, max_chars: int = 33) -> tuple[str, str]:
     words = (text or "").split()
     if not words:
         return ("", "")
@@ -253,7 +256,6 @@ def compute_streaks(days: list[dict[str, Any]]) -> tuple[int, int]:
             run = 0
 
     current = 0
-    # Allow today to be 0 if user hasn't pushed yet today; count backwards from yesterday
     idx = len(days) - 1
     if idx >= 0 and days[idx]["contributionCount"] == 0:
         idx -= 1
@@ -288,7 +290,6 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
         n["name"] for n in (user.get("pinnedItems", {}).get("nodes") or []) if n and n.get("name")
     }
 
-    # Aggregate language bytes across all public owned repos
     lang_bytes: dict[str, int] = {}
     lang_api_colors: dict[str, str] = {}
     total_stars = 0
@@ -296,7 +297,7 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
     parsed_repos: list[dict[str, Any]] = []
 
     excluded = {x.lower() for x in (cfg.get("exclude_repos") or [])}
-    excluded.add(username.lower())  # Skip special profile repo (username/username)
+    excluded.add(username.lower())
 
     for r in repos_raw:
         total_stars += int(r.get("stargazerCount") or 0)
@@ -323,7 +324,7 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
         if r["name"].lower() not in excluded:
             parsed_repos.append({
                 "name": r["name"],
-                "description": r.get("description") or f"{prim_name} repository by @{username}.",
+                "description": r.get("description") or f"{prim_name} project maintained by @{username}.",
                 "url": r.get("url") or f"https://github.com/{username}/{r['name']}",
                 "stars": int(r.get("stargazerCount") or 0),
                 "primary_lang": prim_name,
@@ -334,7 +335,6 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
                 "pushed_at": r.get("pushedAt") or "",
             })
 
-        # Extract recent commits from default branch
         branch = r.get("defaultBranchRef") or {}
         target = branch.get("target") or {}
         hist = (target.get("history") or {}).get("nodes") or []
@@ -349,21 +349,18 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
                 "date": c.get("committedDate") or "",
             })
 
-    # Sort commits newest-first and keep top N
     all_commits.sort(key=lambda c: c["date"], reverse=True)
-    max_commits = int(cfg.get("max_commits_on_monitor", 8))
+    max_commits = int(cfg.get("max_commits_on_monitor", 10))
     recent_commits = all_commits[:max_commits]
     if not recent_commits:
         recent_commits = [
             {"sha": "main", "repo": username, "message": "init: dynamic profile studio ready", "date": ""}
         ]
 
-    # Sort featured repos: pinned first, then stars desc, then pushed_at desc
     parsed_repos.sort(key=lambda r: (r["pinned"], r["stars"], r["pushed_at"]), reverse=True)
     max_featured = int(cfg.get("max_featured_repos", 0))
     featured_repos = parsed_repos if max_featured <= 0 else parsed_repos[:max_featured]
 
-    # Language percentages (top 5)
     total_bytes = sum(lang_bytes.values()) or 1
     sorted_langs = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)[:5]
     languages = []
@@ -376,7 +373,6 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
             "color": lang_api_colors.get(lname, lang_color(lname)),
         })
 
-    # Contribution calendar (last 28 weeks for heatmap + full year for streaks)
     cal = user["contributionsCollection"]["contributionCalendar"]
     weeks = cal["weeks"] or []
     flat_days = [d for w in weeks for d in (w.get("contributionDays") or [])]
@@ -392,7 +388,7 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
     return {
         "username": user["login"],
         "display_name": cfg.get("display_name_override") or user.get("name") or user["login"],
-        "bio": cfg.get("bio_override") or user.get("bio") or "Developer building open-source tools.",
+        "bio": cfg.get("bio_override") or user.get("bio") or "Software developer building open-source tools.",
         "avatar_uri": avatar_uri,
         "followers": int(user["followers"]["totalCount"]),
         "total_repos": int(user["repositories"]["totalCount"]),
@@ -415,7 +411,6 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
         b64 = base64.b64encode(local_av.read_bytes()).decode("ascii")
         avatar_uri = f"data:image/png;base64,{b64}"
 
-    # Build deterministic 28-week sample heatmap matching recent activity
     heatmap_cols: list[list[int]] = []
     for c in range(28):
         col = []
@@ -435,7 +430,7 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
     return {
         "username": cfg["username"],
         "display_name": cfg.get("display_name_override") or "Muhimenur",
-        "bio": cfg.get("bio_override") or "Hyprland & Qt6/QML developer. Architecting Olvex.",
+        "bio": cfg.get("bio_override") or "Hyprland & Qt 6 / QML Developer — Currently building Olvex.",
         "avatar_uri": avatar_uri,
         "followers": 3,
         "total_repos": 2,
@@ -494,6 +489,7 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
         ],
     }
 
+
 def _hex_brightness(hex_color: str) -> float:
     h = hex_color.lstrip("#")
     if len(h) != 6:
@@ -505,25 +501,23 @@ def _hex_brightness(hex_color: str) -> float:
 def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     """Unified Pixel Studio Room:
     - Left: Large panoramic window looking out at the animated Repo Galaxy
-      with the user's ACTUAL GitHub profile DP at the center.
-    - Right: Wide developer monitor with vertically scrolling live commit log.
+      with the user's actual GitHub profile DP at the center.
+    - Right: Wide developer monitor with continuous, silky-smooth linear
+      vertical scrolling live commit feed.
     """
     accent = cfg.get("accent_color", "#41CD52")
-    status_label = esc(cfg.get("status_label") or "LIVE ORBIT")
+    status_label = esc(cfg.get("status_label") or "ACTIVE")
     username = esc(data["username"])
+    username_lower = esc(data["username"].lower())
     display_upper = esc(data["display_name"].upper())
 
-    # Full-width studio room wall vertical stripes
     wall_stripes = "\n".join(
         f'    <rect x="{x}" y="0" width="22" height="278" fill="{C_WALL_STRIPE}"/>'
         for x in range(22, 880, 44)
     )
 
-    # Panoramic Window bounds: inner glass x=42..422 (w=380), y=44..242 (h=198)
-    # Center of Repo Galaxy inside window: cx=232, cy=148
     gx_c, gy_c = 232, 148
 
-    # Stars inside panoramic window (kept clear of top HUD label)
     win_stars = [
         (64, 82, 1.3, "0.0s"), (104, 62, 1.0, "1.1s"), (154, 58, 1.4, "0.6s"),
         (312, 60, 1.2, "1.8s"), (366, 74, 1.5, "0.3s"), (398, 112, 1.1, "1.5s"),
@@ -536,7 +530,6 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         for x, y, r, d in win_stars
     )
 
-    # Spiral galaxy dots inside panoramic window
     langs = data["languages"] or [{"name": "Code", "short": "Dev", "pct": 100, "color": accent}]
     arm_colors = [langs[i % len(langs)]["color"] for i in range(3)]
     galaxy_dots = []
@@ -544,25 +537,23 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         arm_offset = arm_idx * (2 * math.pi / 3)
         for i in range(1, 13):
             t = i * 0.34
-            rad = 32 + i * 7.2
+            rad = 32 + i * 7.0
             ang = arm_offset + t
-            px = gx_c + math.cos(ang) * rad * 1.25
-            py = gy_c + math.sin(ang) * rad * 0.62
+            px = gx_c + math.cos(ang) * rad * 1.22
+            py = gy_c + math.sin(ang) * rad * 0.60
             r = 1.1 if i % 3 else 1.5
-            op = round(max(0.14, 0.50 - i * 0.026), 2)
+            op = round(max(0.14, 0.48 - i * 0.025), 2)
             galaxy_dots.append(
                 f'      <circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{col}" opacity="{op}"/>'
             )
     galaxy_dots_svg = "\n".join(galaxy_dots)
 
-    # Dynamic orbiting language planets (up to 5 on 3 rings)
-    # Ring definitions: (radius, duration_s, reverse, planet_slots[(angle_deg, radius_px)])
     planet_specs = [
-        (45, 18, False, 15, 10.5),    # Orbit 1: top language
-        (67, 26, True, 185, 9.5),     # Orbit 2a
-        (67, 26, True, 315, 9.5),     # Orbit 2b
-        (86, 36, False, 245, 8.5),    # Orbit 3a
-        (86, 36, False, 55, 8.5),     # Orbit 3b
+        (45, 20, False, 15, 10.5),
+        (67, 28, True, 185, 9.5),
+        (67, 28, True, 315, 9.5),
+        (86, 38, False, 245, 8.5),
+        (86, 38, False, 55, 8.5),
     ]
     orbit_css = []
     planets_svg = []
@@ -575,7 +566,7 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         dir_orb = "reverse" if rev else "normal"
         dir_lbl = "normal" if rev else "reverse"
         orbit_css.append(
-            f"    .p-orb-{idx} {{ transform-origin: {gx_c}px {gy_c}px; animation: spin {dur}s linear infinite {dir_orb}; }}\n"
+            f"    .p-orb-{idx} {{ transform-origin: {gx_c}px {gy_c}px; animation: spin {dur}s linear infinite {dir_orb}; will-change: transform; }}\n"
             f"    .p-lbl-{idx} {{ transform-origin: {px:.1f}px {py:.1f}px; animation: spin {dur}s linear infinite {dir_lbl}; }}"
         )
         planets_svg.append(f'''      <g class="p-orb-{idx}">
@@ -586,7 +577,6 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     orbit_css_str = "\n".join(orbit_css)
     planets_svg_str = "\n".join(planets_svg)
 
-    # Center Galaxy Avatar (user's real DP as inline base64 data URI, or fallback monogram)
     if data.get("avatar_uri"):
         avatar_center_svg = f'''      <circle cx="{gx_c}" cy="{gy_c}" r="27" fill="{C_SURFACE_2}"/>
       <image href="{data['avatar_uri']}" x="{gx_c - 24}" y="{gy_c - 24}" width="48" height="48" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice"/>'''
@@ -595,14 +585,13 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
       <circle cx="{gx_c}" cy="{gy_c}" r="18" fill="{accent}" opacity="0.18"/>
       <text x="{gx_c}" y="{gy_c + 4}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{C_TEXT}">{username}</text>'''
 
-    # Scrolling Terminal Commit Log on Right Monitor
-    # Monitor inner screen: x=470..826 (w=356), y=88..224 (h=136)
-    # Header bar: y=88..110, Scrolling viewport: y=112..202 (h=90), Prompt bar: y=204..224
+    # Continuous, silky-smooth linear terminal commit scroll
+    # Speed tuned to ~16 px/sec + translate3d + text-rendering: geometricPrecision
+    # eliminates integer-pixel snapping / choppy stepped motion in browsers.
     commits = data["recent_commits"] or []
     row_h = 18
-    # Repeat commits twice for seamless vertical marquee loop
     total_block_h = max(row_h, len(commits) * row_h)
-    scroll_dur = max(10, len(commits) * 2.6)
+    scroll_dur = max(6.0, total_block_h / 16.0)
     commit_lines = []
     for copy_idx in range(2):
         y_base = copy_idx * total_block_h
@@ -610,13 +599,12 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
             cy = 126 + y_base + i * row_h
             sha_raw = c["sha"][:7]
             repo_raw = truncate(c["repo"], 11)
-            # Fill the full 312px terminal width (~56 monospace chars at 9px)
             msg_budget = max(18, 56 - len(sha_raw) - len(repo_raw) - 2)
             sha = esc(sha_raw)
             repo_tag = esc(repo_raw)
             msg = esc(truncate(c["message"], msg_budget))
             commit_lines.append(
-                f'        <text x="490" y="{cy}" font-family="{FONT_MONO}" font-size="9">'
+                f'        <text x="490" y="{cy}" font-family="{FONT_MONO}" font-size="9" text-rendering="geometricPrecision">'
                 f'<tspan fill="{accent}">{sha}</tspan>'
                 f'<tspan fill="{C_SUBTLE}"> </tspan>'
                 f'<tspan fill="#79B8FF">{repo_tag}</tspan>'
@@ -626,7 +614,7 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
             )
     commit_lines_svg = "\n".join(commit_lines)
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" role="img" aria-label="{esc(data['display_name'])} Pixel Studio with Panoramic Repo Galaxy Window and Live Commit Terminal">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" shape-rendering="geometricPrecision" role="img" aria-label="{esc(data['display_name'])} Developer Studio with Panoramic Repo Galaxy Window and Continuous Live Commit Log">
   <defs>
     <clipPath id="cardClip">
       <rect x="0" y="0" width="880" height="360" rx="16"/>
@@ -645,12 +633,18 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   <style>
     .twinkle {{ animation: twinkle 3.6s ease-in-out infinite; }}
     .blink {{ animation: blink 1.1s step-end infinite; }}
-    .steam-1 {{ animation: steamRise 2.8s ease-in-out infinite; }}
-    .steam-2 {{ animation: steamRise 2.8s ease-in-out 1.4s infinite; }}
-    .zzz-1 {{ animation: zzzFloat 3.2s ease-in-out infinite; }}
-    .zzz-2 {{ animation: zzzFloat 3.2s ease-in-out 1.6s infinite; }}
+    .steam-1 {{ animation: steamRise 3.0s ease-in-out infinite; }}
+    .steam-2 {{ animation: steamRise 3.0s ease-in-out 1.5s infinite; }}
+    .zzz-1 {{ animation: zzzFloat 3.4s ease-in-out infinite; }}
+    .zzz-2 {{ animation: zzzFloat 3.4s ease-in-out 1.7s infinite; }}
+    .cat-breathe {{ transform-origin: 324px 300px; animation: catBreathe 4.2s ease-in-out infinite; }}
+    .clock-sec {{ transform-origin: 816px 49px; animation: spin 60s linear infinite; }}
     .status-pulse {{ animation: statusPulse 2.4s ease-in-out infinite; }}
-    .term-scroll {{ animation: termScroll {scroll_dur:.1f}s linear infinite; }}
+    .term-scroll {{
+      animation: termScroll {scroll_dur:.2f}s linear infinite;
+      will-change: transform;
+      text-rendering: geometricPrecision;
+    }}
 {orbit_css_str}
 
     @keyframes twinkle {{
@@ -662,14 +656,18 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
       50%, 100% {{ opacity: 0; }}
     }}
     @keyframes steamRise {{
-      0% {{ transform: translateY(0px); opacity: 0; }}
-      30% {{ opacity: 0.65; }}
-      100% {{ transform: translateY(-14px); opacity: 0; }}
+      0% {{ transform: translate3d(0, 0, 0); opacity: 0; }}
+      30% {{ opacity: 0.6; }}
+      100% {{ transform: translate3d(0, -14px, 0); opacity: 0; }}
     }}
     @keyframes zzzFloat {{
-      0% {{ transform: translate(0px, 0px); opacity: 0; }}
+      0% {{ transform: translate3d(0, 0, 0); opacity: 0; }}
       25% {{ opacity: 0.85; }}
-      100% {{ transform: translate(8px, -16px); opacity: 0; }}
+      100% {{ transform: translate3d(8px, -16px, 0); opacity: 0; }}
+    }}
+    @keyframes catBreathe {{
+      0%, 100% {{ transform: scaleY(1); }}
+      50% {{ transform: scaleY(1.05); }}
     }}
     @keyframes spin {{
       from {{ transform: rotate(0deg); }}
@@ -680,8 +678,8 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
       50% {{ opacity: 1; }}
     }}
     @keyframes termScroll {{
-      0% {{ transform: translateY(0px); }}
-      100% {{ transform: translateY(-{total_block_h}px); }}
+      0% {{ transform: translate3d(0, 0px, 0); }}
+      100% {{ transform: translate3d(0, -{total_block_h}px, 0); }}
     }}
     @media (prefers-reduced-motion: reduce), print {{
       * {{ animation: none !important; }}
@@ -689,7 +687,7 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   </style>
 
   <g clip-path="url(#cardClip)">
-    <!-- Unified Full-Width Pixel Studio Wall (matte flat surfaces, zero borders/gradients) -->
+    <!-- Unified Full-Width Studio Wall (matte flat surfaces, zero borders/gradients) -->
     <rect x="0" y="0" width="880" height="278" fill="{C_WALL}"/>
 {wall_stripes}
 
@@ -705,6 +703,9 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     <rect x="34" y="36" width="396" height="214" rx="10" fill="#263040"/>
     <g clip-path="url(#windowClip)">
       <rect x="42" y="44" width="380" height="198" fill="#0B1018"/>
+      <!-- Subtle architectural glass reflection streaks (flat, zero gradients) -->
+      <polygon points="72,44 106,44 42,144 42,106" fill="#FFFFFF" opacity="0.025"/>
+      <polygon points="122,44 136,44 42,190 42,172" fill="#FFFFFF" opacity="0.018"/>
 {win_stars_svg}
 {galaxy_dots_svg}
 
@@ -719,16 +720,15 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
       <!-- Orbiting Language Planets (counter-rotating upright labels) -->
 {planets_svg_str}
 
-      <!-- Subtle panoramic window glass corner HUD -->
+      <!-- Clean Panoramic Window HUD -->
       <circle cx="58" cy="60" r="3.5" fill="{accent}" class="status-pulse"/>
-      <text x="68" y="63.5" font-family="{FONT_MONO}" font-size="9.5" fill="{C_MUTED}">ORBIT · {status_label}</text>
-      <text x="410" y="232" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{C_SUBTLE}">@{username} galaxy</text>
+      <text x="68" y="63.5" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" letter-spacing="0.4" fill="{C_MUTED}">STATUS · {status_label}</text>
+      <text x="410" y="232" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{C_SUBTLE}">@{username} · orbital view</text>
     </g>
     <!-- Panoramic window sill -->
     <rect x="28" y="246" width="408" height="9" rx="2" fill="#323F54"/>
 
     <!-- Cozy Floor Furnishings Below Window -->
-    <!-- Pixel Potted Plant -->
     <rect x="64" y="254" width="30" height="32" rx="2" fill="#8C4A32"/>
     <rect x="60" y="250" width="38" height="6" rx="1" fill="#A35A3E"/>
     <rect x="77" y="216" width="4" height="34" fill="{accent}"/>
@@ -737,7 +737,7 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     <rect x="66" y="208" width="13" height="6" rx="1" fill="#89E051"/>
     <rect x="81" y="234" width="13" height="6" rx="1" fill="{accent}"/>
 
-    <!-- Low Studio Bookshelf / Crate (books in language colors) -->
+    <!-- Low Studio Bookshelf (books in language colors) -->
     <rect x="136" y="266" width="112" height="24" rx="3" fill="{C_WOOD}"/>
     <rect x="142" y="270" width="100" height="16" rx="2" fill="#2B1C14"/>
     <rect x="146" y="240" width="11" height="26" rx="1" fill="#41CD52"/>
@@ -746,56 +746,65 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     <rect x="184" y="246" width="9" height="20" rx="1" fill="#F1E05A"/>
     <rect x="195" y="242" width="10" height="24" rx="1" fill="#89E051"/>
     <rect x="207" y="248" width="12" height="18" rx="1" fill="#3B475C"/>
-    <!-- Tiny succulent next to books -->
     <rect x="226" y="254" width="14" height="12" rx="2" fill="#9E5B40"/>
     <rect x="230" y="244" width="6" height="10" rx="2" fill="#41CD52"/>
 
-    <!-- Sleeping Orange Pixel Cat on Floor -->
-    <rect x="304" y="284" width="40" height="16" rx="5" fill="#D98A3C"/>
-    <rect x="336" y="276" width="16" height="16" rx="3" fill="#E59B4E"/>
-    <polygon points="337,276 341,269 345,276" fill="#E59B4E"/>
-    <polygon points="345,276 349,269 352,276" fill="#E59B4E"/>
-    <rect x="290" y="294" width="16" height="4" rx="2" fill="#C4772E"/>
+    <!-- Sleeping Orange Pixel Cat on Floor (gentle breathing + floating Zzz) -->
+    <g class="cat-breathe">
+      <rect x="304" y="284" width="40" height="16" rx="5" fill="#D98A3C"/>
+      <rect x="336" y="276" width="16" height="16" rx="3" fill="#E59B4E"/>
+      <polygon points="337,276 341,269 345,276" fill="#E59B4E"/>
+      <polygon points="345,276 349,269 352,276" fill="#E59B4E"/>
+      <rect x="290" y="294" width="16" height="4" rx="2" fill="#C4772E"/>
+    </g>
     <text x="358" y="274" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{C_MUTED}" class="zzz-1">z</text>
     <text x="368" y="264" font-family="{FONT_MONO}" font-size="12" font-weight="700" fill="{C_MUTED}" class="zzz-2">Z</text>
 
     <!-- ================================================================ -->
-    <!-- RIGHT SIDE: WIDE DEVELOPER DESK + SCROLLING COMMIT TERMINAL      -->
+    <!-- RIGHT SIDE: WIDE DEVELOPER DESK + CONTINUOUS LIVE COMMIT LOG     -->
     <!-- ================================================================ -->
-    <!-- Wall Nameplate above monitor -->
     <rect x="556" y="34" width="184" height="30" rx="5" fill="#262E3D"/>
     <text x="648" y="54" text-anchor="middle" font-family="{FONT_MONO}" font-size="14" font-weight="700" letter-spacing="2.6" fill="#E6EDF3">{display_upper}</text>
 
-    <!-- Minimal Wall Clock -->
+    <!-- Minimal Wall Clock with live sweeping second hand -->
     <circle cx="816" cy="49" r="16" fill="#262E3D"/>
     <circle cx="816" cy="49" r="12" fill="#E6EDF3"/>
-    <rect x="815" y="41" width="2" height="8" fill="#151B23"/>
-    <rect x="816" y="48" width="7" height="2" fill="#151B23"/>
+    <rect x="815.5" y="39" width="1" height="2.2" fill="#9198A1"/>
+    <rect x="815.5" y="56.8" width="1" height="2.2" fill="#9198A1"/>
+    <rect x="806" y="48.5" width="2.2" height="1" fill="#9198A1"/>
+    <rect x="823.8" y="48.5" width="2.2" height="1" fill="#9198A1"/>
+    <rect x="815" y="42" width="2" height="7.5" rx="1" fill="#151B23"/>
+    <rect x="815.5" y="48" width="6.5" height="1.8" rx="0.9" fill="#151B23"/>
+    <line x1="816" y1="49" x2="816" y2="40" stroke="{accent}" stroke-width="1" stroke-linecap="round" class="clock-sec"/>
+    <circle cx="816" cy="49" r="1.5" fill="#151B23"/>
 
     <!-- Desk Surface & Legs -->
     <rect x="444" y="250" width="408" height="11" rx="2" fill="{C_WOOD}"/>
     <rect x="458" y="261" width="11" height="58" fill="#462D21"/>
     <rect x="827" y="261" width="11" height="58" fill="#462D21"/>
 
-    <!-- Warm Desk Lamp (left edge of desk) -->
+    <!-- Desk Lamp (left edge of desk) -->
     <rect x="448" y="244" width="22" height="6" rx="1" fill="#303A4A"/>
     <rect x="457" y="206" width="4" height="38" fill="#3D495C"/>
     <polygon points="447,208 471,208 467,194 451,194" fill="{C_WARM}"/>
 
-    <!-- Ultrawide Code Monitor (x=462..834, y=80..232) -->
+    <!-- Ultrawide Code Monitor (x=474..814, y=80..232) -->
     <rect x="474" y="80" width="340" height="152" rx="8" fill="#2A3342"/>
     <rect x="482" y="88" width="324" height="136" rx="4" fill="#0D1117"/>
-    <!-- Monitor Stand -->
     <rect x="638" y="232" width="20" height="14" fill="#303A4A"/>
     <rect x="614" y="244" width="68" height="6" rx="2" fill="#3B475C"/>
+
+    <!-- Minimal Keyboard & Mouse on Desk -->
+    <rect x="530" y="246" width="64" height="4" rx="1.5" fill="#3B475C"/>
+    <rect x="708" y="246" width="16" height="4" rx="2" fill="#3B475C"/>
 
     <!-- Terminal Header Bar inside Monitor -->
     <rect x="482" y="88" width="324" height="22" rx="4" fill="#151B23"/>
     <circle cx="496" cy="99" r="3.5" fill="{accent}" class="status-pulse"/>
-    <text x="507" y="102.5" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{C_MUTED}">$ git log --all --oneline</text>
-    <text x="798" y="102.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{C_SUBTLE}">live feed</text>
+    <text x="507" y="102.5" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{C_MUTED}">$ git log --oneline -n {len(commits)}</text>
+    <text x="798" y="102.5" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{accent}">LIVE</text>
 
-    <!-- Vertically Scrolling Commit Messages -->
+    <!-- Continuous Linear Scrolling Commit Messages -->
     <g clip-path="url(#termClip)">
       <g class="term-scroll">
 {commit_lines_svg}
@@ -804,8 +813,8 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
 
     <!-- Terminal Bottom Prompt Bar -->
     <rect x="482" y="204" width="324" height="20" rx="2" fill="#11161E"/>
-    <text x="490" y="217" font-family="{FONT_MONO}" font-size="9.5" fill="{accent}">{username}@studio:~$</text>
-    <rect x="600" y="209" width="6" height="9" fill="{accent}" class="blink"/>
+    <text x="490" y="217" font-family="{FONT_MONO}" font-size="9.5" fill="{accent}">{username_lower}@arch:~$</text>
+    <rect x="588" y="209" width="6" height="9" fill="{accent}" class="blink"/>
 
     <!-- Steaming Coffee Mug (right edge of desk) -->
     <rect x="822" y="235" width="15" height="15" rx="2" fill="#E6EDF3"/>
@@ -826,10 +835,10 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
 def build_profile_stats_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     accent = cfg.get("accent_color", "#41CD52")
     kpis = [
-        (str(data["total_contributions"]), "CONTRIBUTIONS", accent),
-        (str(data["total_repos"]), "REPOSITORIES", "#4B8BBE"),
-        (str(data["total_stars"]), "TOTAL STARS", C_WARM),
-        (f"{data['longest_streak']}d", "LONGEST STREAK", "#F34B7D"),
+        (str(data["total_contributions"]), "CONTRIBUTIONS (1Y)", accent),
+        (str(data["total_repos"]), "PUBLIC REPOS", "#4B8BBE"),
+        (str(data["total_stars"]), "STARS EARNED", C_WARM),
+        (f"{data['longest_streak']}d", "PEAK STREAK", "#F34B7D"),
     ]
     kpi_cards = []
     start_x, card_w, gap = 24, 199, 12
@@ -838,8 +847,8 @@ def build_profile_stats_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         kpi_cards.append(f'''    <g transform="translate({x}, 148)">
       <rect x="0" y="0" width="{card_w}" height="74" rx="12" fill="{C_SURFACE_2}"/>
       <circle cx="20" cy="24" r="4" fill="{dot_color}"/>
-      <text x="32" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="{C_MUTED}">{label}</text>
-      <text x="20" y="58" font-family="{FONT_MONO}" font-size="24" font-weight="700" fill="{C_TEXT}">{esc(val)}</text>
+      <text x="32" y="28" font-family="{FONT_MONO}" font-size="10" font-weight="600" letter-spacing="0.7" fill="{C_MUTED}">{label}</text>
+      <text x="20" y="58" font-family="{FONT_MONO}" font-size="24" font-weight="700" fill="{C_TEXT}" class="num">{esc(val)}</text>
     </g>''')
     kpi_svg = "\n".join(kpi_cards)
 
@@ -848,6 +857,7 @@ def build_profile_stats_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   <style>
     .cursor {{ animation: blink 1.1s step-end infinite; }}
     .pulse {{ animation: pulse 2.6s ease-in-out infinite; }}
+    .num {{ font-variant-numeric: tabular-nums; }}
     @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
     @keyframes pulse {{ 0%, 100% {{ opacity: 0.45; }} 50% {{ opacity: 1; }} }}
     @media (prefers-reduced-motion: reduce), print {{ * {{ animation: none !important; }} }}
@@ -859,7 +869,7 @@ def build_profile_stats_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   <rect x="96" y="28" width="7" height="12" fill="{accent}" class="cursor"/>
 
   <text x="28" y="76" font-family="{FONT_SANS}" font-size="28" font-weight="700" fill="{C_TEXT}">{esc(data['display_name'])}</text>
-  <text x="28" y="102" font-family="{FONT_SANS}" font-size="14.5" fill="{C_MUTED}">{esc(truncate(data['bio'], 72))}</text>
+  <text x="28" y="102" font-family="{FONT_SANS}" font-size="14.5" fill="{C_MUTED}">{esc(truncate(data['bio'], 74))}</text>
 
   <rect x="664" y="28" width="192" height="34" rx="17" fill="{C_SURFACE_2}"/>
   <circle cx="684" cy="45" r="4.5" fill="{accent}" class="pulse"/>
@@ -921,13 +931,12 @@ def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         row = idx // 2
         tx = 0 if col == 0 else 448
         ty = 36 + row * (card_h + row_gap)
-        l1, l2 = wrap_two_lines(repo["description"], 31)
+        l1, l2 = wrap_two_lines(repo["description"], 33)
         donut = _donut_segments(368, 72, 24, repo["languages"])
         emblem = _pixel_emblem(repo["name"], repo["primary_color"])
         star_color = C_WARM if repo["stars"] > 0 else C_SUBTLE
         star_word = "star" if repo["stars"] == 1 else "stars"
 
-        # Topic pills
         pills = []
         px = 0
         for topic in repo["topics"][:3]:
@@ -974,7 +983,7 @@ def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   </g>''')
 
     repo_word = "repository" if data["total_repos"] == 1 else "repositories"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 {total_h}" width="880" height="{total_h}" role="img" aria-label="Featured GitHub Projects">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 {total_h}" width="880" height="{total_h}" shape-rendering="geometricPrecision" role="img" aria-label="Selected GitHub Repositories">
   <style>
     .ring-anim {{ animation: ringFade 1.1s ease-out both; }}
     .pixel-pulse {{ animation: pixPulse 3.4s ease-in-out infinite; }}
@@ -983,8 +992,8 @@ def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     @media (prefers-reduced-motion: reduce), print {{ * {{ animation: none !important; }} }}
   </style>
 
-  <text x="4" y="20" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; BRIGHTEST STARS · PROJECTS</text>
-  <text x="876" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{C_SUBTLE}">{data['total_repos']} public {repo_word}</text>
+  <text x="4" y="20" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; SELECTED WORK · REPOSITORIES</text>
+  <text x="876" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{C_SUBTLE}">{data['total_repos']} public {repo_word} · auto-synced</text>
 
 {chr(10).join(cards)}
 </svg>
@@ -1005,11 +1014,10 @@ def build_languages_activity_svg(data: dict[str, Any], cfg: dict[str, Any]) -> s
       <text x="22" y="0" font-family="{FONT_SANS}" font-size="13.5" font-weight="600" fill="{C_TEXT}">{esc(lg['name'])}</text>
       <rect x="{bar_x}" y="-11" width="{bar_max_w}" height="10" rx="5" fill="{C_TRACK}"/>
       <rect x="{bar_x}" y="-11" width="{fill_w}" height="10" rx="5" fill="{lg['color']}" class="bar-grow" style="animation-delay:{delay}"/>
-      <text x="824" y="0" text-anchor="end" font-family="{FONT_MONO}" font-size="12.5" font-weight="600" fill="{C_MUTED}">{lg['pct']}%</text>
+      <text x="824" y="0" text-anchor="end" font-family="{FONT_MONO}" font-size="12.5" font-weight="600" fill="{C_MUTED}" class="num">{lg['pct']}%</text>
     </g>''')
     lang_svg = "\n".join(lang_rows)
 
-    # Real contribution heatmap (up to 28 weeks x 7 days)
     levels = ["#1D2430", "#163822", "#1E5E31", "#2EA043", accent]
     cols = data["heatmap_cols"][-28:]
     all_counts = [v for col in cols for v in col if v > 0]
@@ -1033,9 +1041,15 @@ def build_languages_activity_svg(data: dict[str, Any], cfg: dict[str, Any]) -> s
             )
     heat_svg = "\n".join(heat_cells)
 
+    # Compact heatmap intensity legend aligned to header right
+    legend_rects = "\n".join(
+        f'    <rect x="{748 + i * 14}" y="273" width="10" height="10" rx="2.5" fill="{levels[i]}"/>'
+        for i in range(5)
+    )
+
     cur_word = "day" if data["current_streak"] == 1 else "days"
     long_word = "day" if data["longest_streak"] == 1 else "days"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 448" width="880" height="448" role="img" aria-label="Language Stack and Contribution Activity">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 448" width="880" height="448" role="img" aria-label="Technology Stack and Contribution Graph">
   <style>
     .bar-grow {{
       transform-box: fill-box;
@@ -1043,34 +1057,40 @@ def build_languages_activity_svg(data: dict[str, Any], cfg: dict[str, Any]) -> s
       animation: growX 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }}
     .cell-pulse {{ animation: cellBreath 3.2s ease-in-out infinite; }}
+    .num {{ font-variant-numeric: tabular-nums; }}
     @keyframes growX {{ from {{ transform: scaleX(0.05); opacity: 0.5; }} to {{ transform: scaleX(1); opacity: 1; }} }}
     @keyframes cellBreath {{ 0%, 100% {{ opacity: 0.78; }} 50% {{ opacity: 1; }} }}
     @media (prefers-reduced-motion: reduce), print {{ * {{ animation: none !important; }} }}
   </style>
 
   <rect x="0" y="0" width="880" height="236" rx="16" fill="{C_SURFACE}"/>
-  <text x="28" y="34" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; ELEMENTS · LANGUAGE STACK</text>
-  <text x="852" y="34" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{C_SUBTLE}">{len(langs)} top languages across public repos</text>
+  <text x="28" y="34" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; TECH STACK · LANGUAGES</text>
+  <text x="852" y="34" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{C_SUBTLE}">Distribution across public repositories</text>
 
 {lang_svg}
 
   <rect x="0" y="252" width="880" height="196" rx="16" fill="{C_SURFACE}"/>
-  <text x="28" y="282" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; ACTIVITY · CONTRIBUTION PULSE</text>
+  <text x="28" y="282" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{accent}">&gt; ACTIVITY · CONTRIBUTION GRAPH</text>
+
+  <!-- Subtle Intensity Legend -->
+  <text x="740" y="281.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" fill="{C_SUBTLE}">Less</text>
+{legend_rects}
+  <text x="852" y="281.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" fill="{C_SUBTLE}">More</text>
 
 {heat_svg}
 
   <g transform="translate(532, 294)">
     <rect x="0" y="0" width="154" height="54" rx="10" fill="{C_SURFACE_2}"/>
     <text x="14" y="21" font-family="{FONT_MONO}" font-size="10" letter-spacing="0.8" fill="{C_MUTED}">CURRENT STREAK</text>
-    <text x="14" y="42" font-family="{FONT_MONO}" font-size="17" font-weight="700" fill="{C_TEXT}">{data['current_streak']} {cur_word}</text>
+    <text x="14" y="42" font-family="{FONT_MONO}" font-size="17" font-weight="700" fill="{C_TEXT}" class="num">{data['current_streak']} {cur_word}</text>
 
     <rect x="166" y="0" width="154" height="54" rx="10" fill="{C_SURFACE_2}"/>
-    <text x="180" y="21" font-family="{FONT_MONO}" font-size="10" letter-spacing="0.8" fill="{C_MUTED}">LONGEST STREAK</text>
-    <text x="180" y="42" font-family="{FONT_MONO}" font-size="17" font-weight="700" fill="{accent}">{data['longest_streak']} {long_word}</text>
+    <text x="180" y="21" font-family="{FONT_MONO}" font-size="10" letter-spacing="0.8" fill="{C_MUTED}">PEAK STREAK</text>
+    <text x="180" y="42" font-family="{FONT_MONO}" font-size="17" font-weight="700" fill="{accent}" class="num">{data['longest_streak']} {long_word}</text>
 
     <rect x="0" y="64" width="320" height="51" rx="10" fill="{C_SURFACE_2}"/>
-    <text x="14" y="85" font-family="{FONT_MONO}" font-size="10" letter-spacing="0.8" fill="{C_MUTED}">LAST 12 MONTHS</text>
-    <text x="14" y="104" font-family="{FONT_MONO}" font-size="15" font-weight="700" fill="{C_TEXT}">{data['total_contributions']} contributions</text>
+    <text x="14" y="85" font-family="{FONT_MONO}" font-size="10" letter-spacing="0.8" fill="{C_MUTED}">ANNUAL CONTRIBUTIONS</text>
+    <text x="14" y="104" font-family="{FONT_MONO}" font-size="15" font-weight="700" fill="{C_TEXT}" class="num">{data['total_contributions']} contributions</text>
     <text x="306" y="96" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{C_SUBTLE}">@{esc(data['username'])}</text>
   </g>
 </svg>
@@ -1080,8 +1100,8 @@ def build_languages_activity_svg(data: dict[str, Any], cfg: dict[str, Any]) -> s
 def build_transmission_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     accent = cfg.get("accent_color", "#41CD52")
     username = esc(data["username"])
-    note = esc(cfg.get("transmission_note", "open for collaboration"))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 72" width="880" height="72" role="img" aria-label="Transmission Contact Bar">
+    note = esc(cfg.get("transmission_note", "Open to collaboration"))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 72" width="880" height="72" role="img" aria-label="Connect on GitHub">
   <style>
     .beacon {{ animation: beacon 2.2s ease-in-out infinite; }}
     @keyframes beacon {{ 0%, 100% {{ opacity: 0.35; }} 50% {{ opacity: 1; }} }}
@@ -1091,7 +1111,7 @@ def build_transmission_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   <rect x="0" y="0" width="880" height="72" rx="16" fill="{C_SURFACE}"/>
 
   <circle cx="34" cy="36" r="5" fill="{accent}" class="beacon"/>
-  <text x="50" y="40" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{C_MUTED}">TRANSMISSION</text>
+  <text x="50" y="40" font-family="{FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.2" fill="{C_MUTED}">CONNECT</text>
 
   <rect x="336" y="18" width="208" height="36" rx="18" fill="{C_SURFACE_2}"/>
   <g transform="translate(354, 28)">
@@ -1111,9 +1131,9 @@ def build_readme_md(data: dict[str, Any]) -> str:
     )
     return f'''<div align="center">
 
-<!-- HERO: Unified Pixel Studio + Panoramic Repo Galaxy Window (Actual DP) + Live Commit Terminal -->
+<!-- HERO: Unified Developer Studio + Panoramic Repo Galaxy Window + Continuous Live Commit Feed -->
 <a href="https://github.com/{username}">
-  <img src="./assets/hero-studio-cosmos.svg" width="100%" alt="{esc(data['display_name'])} Pixel Studio and Repo Galaxy Banner" />
+  <img src="./assets/hero-studio-cosmos.svg" width="100%" alt="{esc(data['display_name'])} Developer Studio and Repo Galaxy Banner" />
 </a>
 
 <br />
@@ -1123,23 +1143,23 @@ def build_readme_md(data: dict[str, Any]) -> str:
 
 <br />
 
-<!-- FEATURED PROJECTS (Brightest Stars + Pixel Emblems + Language Donuts) -->
+<!-- SELECTED WORK / AUTO-SYNCED REPOSITORIES -->
 <a href="https://github.com/{username}?tab=repositories">
-  <img src="./assets/projects-constellation.svg" width="100%" alt="Featured Projects" />
+  <img src="./assets/projects-constellation.svg" width="100%" alt="Selected GitHub Repositories" />
 </a>
 
 <p align="center">
   {repo_links}
 </p>
 
-<!-- ELEMENTS (LANGUAGE STACK) + REAL CONTRIBUTION HEATMAP -->
-<img src="./assets/languages-activity.svg" width="100%" alt="Language Stack and Contribution Activity" />
+<!-- TECH STACK + CONTRIBUTION GRAPH -->
+<img src="./assets/languages-activity.svg" width="100%" alt="Technology Stack and Contribution Graph" />
 
 <br />
 
-<!-- TRANSMISSION FOOTER -->
+<!-- CONNECT FOOTER -->
 <a href="https://github.com/{username}">
-  <img src="./assets/transmission.svg" width="100%" alt="Transmission - github.com/{username}" />
+  <img src="./assets/transmission.svg" width="100%" alt="Connect - github.com/{username}" />
 </a>
 
 </div>

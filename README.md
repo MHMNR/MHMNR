@@ -1,8 +1,8 @@
 <div align="center">
 
-<!-- HERO: Unified Pixel Studio + Panoramic Repo Galaxy Window (Actual DP) + Live Commit Terminal -->
+<!-- HERO: Unified Developer Studio + Panoramic Repo Galaxy Window + Continuous Live Commit Feed -->
 <a href="https://github.com/MHMNR">
-  <img src="./assets/hero-studio-cosmos.svg" width="100%" alt="Muhimenur Pixel Studio and Repo Galaxy Banner" />
+  <img src="./assets/hero-studio-cosmos.svg" width="100%" alt="Muhimenur Developer Studio and Repo Galaxy Banner" />
 </a>
 
 <br />
@@ -12,9 +12,9 @@
 
 <br />
 
-<!-- FEATURED PROJECTS (Brightest Stars + Pixel Emblems + Language Donuts) -->
+<!-- SELECTED WORK / AUTO-SYNCED REPOSITORIES -->
 <a href="https://github.com/MHMNR?tab=repositories">
-  <img src="./assets/projects-constellation.svg" width="100%" alt="Featured Projects" />
+  <img src="./assets/projects-constellation.svg" width="100%" alt="Selected GitHub Repositories" />
 </a>
 
 <p align="center">
@@ -23,14 +23,14 @@
   <a href="https://github.com/MHMNR/Arctyx">Arctyx</a>
 </p>
 
-<!-- ELEMENTS (LANGUAGE STACK) + REAL CONTRIBUTION HEATMAP -->
-<img src="./assets/languages-activity.svg" width="100%" alt="Language Stack and Contribution Activity" />
+<!-- TECH STACK + CONTRIBUTION GRAPH -->
+<img src="./assets/languages-activity.svg" width="100%" alt="Technology Stack and Contribution Graph" />
 
 <br />
 
-<!-- TRANSMISSION FOOTER -->
+<!-- CONNECT FOOTER -->
 <a href="https://github.com/MHMNR">
-  <img src="./assets/transmission.svg" width="100%" alt="Transmission - github.com/MHMNR" />
+  <img src="./assets/transmission.svg" width="100%" alt="Connect - github.com/MHMNR" />
 </a>
 
 </div>
