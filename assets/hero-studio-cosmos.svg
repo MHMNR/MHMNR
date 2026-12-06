@@ -10,7 +10,7 @@
       <circle cx="232" cy="148" r="24"/>
     </clipPath>
     <clipPath id="termClip">
-      <rect x="488" y="112" width="312" height="90"/>
+      <rect x="482" y="112" width="324" height="90"/>
     </clipPath>
   </defs>
 
@@ -22,7 +22,7 @@
     .zzz-1 { animation: zzzFloat 3.2s ease-in-out infinite; }
     .zzz-2 { animation: zzzFloat 3.2s ease-in-out 1.6s infinite; }
     .status-pulse { animation: statusPulse 2.4s ease-in-out infinite; }
-    .term-scroll { animation: termScroll 15.6s linear infinite; }
+    .term-scroll { animation: termScroll 26.0s linear infinite; }
     .p-orb-0 { transform-origin: 232px 148px; animation: spin 18s linear infinite normal; }
     .p-lbl-0 { transform-origin: 275.5px 159.6px; animation: spin 18s linear infinite reverse; }
     .p-orb-1 { transform-origin: 232px 148px; animation: spin 26s linear infinite reverse; }
@@ -62,7 +62,7 @@
     }
     @keyframes termScroll {
       0% { transform: translateY(0px); }
-      100% { transform: translateY(-108px); }
+      100% { transform: translateY(-180px); }
     }
     @media (prefers-reduced-motion: reduce), print {
       * { animation: none !important; }
@@ -191,7 +191,7 @@
       <!-- Subtle panoramic window glass corner HUD -->
       <circle cx="58" cy="60" r="3.5" fill="#41CD52" class="status-pulse"/>
       <text x="68" y="63.5" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" fill="#9198A1">ORBIT · ARCHITECTING OLVEX</text>
-      <text x="410" y="232" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9" fill="#7D8590">@mhmnr galaxy</text>
+      <text x="410" y="232" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9" fill="#7D8590">@MHMNR galaxy</text>
     </g>
     <!-- Panoramic window sill -->
     <rect x="28" y="246" width="408" height="9" rx="2" fill="#323F54"/>
@@ -252,40 +252,48 @@
     <polygon points="447,208 471,208 467,194 451,194" fill="#E5A93B"/>
 
     <!-- Ultrawide Code Monitor (x=462..834, y=80..232) -->
-    <rect x="480" y="80" width="328" height="152" rx="8" fill="#2A3342"/>
-    <rect x="488" y="88" width="312" height="136" rx="4" fill="#0D1117"/>
+    <rect x="474" y="80" width="340" height="152" rx="8" fill="#2A3342"/>
+    <rect x="482" y="88" width="324" height="136" rx="4" fill="#0D1117"/>
     <!-- Monitor Stand -->
     <rect x="638" y="232" width="20" height="14" fill="#303A4A"/>
     <rect x="614" y="244" width="68" height="6" rx="2" fill="#3B475C"/>
 
     <!-- Terminal Header Bar inside Monitor -->
-    <rect x="488" y="88" width="312" height="22" rx="4" fill="#151B23"/>
-    <circle cx="502" cy="99" r="3.5" fill="#41CD52" class="status-pulse"/>
-    <text x="513" y="102.5" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" font-weight="600" fill="#9198A1">$ git log --all --oneline</text>
-    <text x="790" y="102.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9" fill="#7D8590">live feed</text>
+    <rect x="482" y="88" width="324" height="22" rx="4" fill="#151B23"/>
+    <circle cx="496" cy="99" r="3.5" fill="#41CD52" class="status-pulse"/>
+    <text x="507" y="102.5" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" font-weight="600" fill="#9198A1">$ git log --all --oneline</text>
+    <text x="798" y="102.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9" fill="#7D8590">live feed</text>
 
     <!-- Vertically Scrolling Commit Messages -->
     <g clip-path="url(#termClip)">
       <g class="term-scroll">
-        <text x="496" y="126" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">a4f9c21</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat(shell): smooth panel…</tspan></text>
-        <text x="496" y="144" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">8c31e0b</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">style(tokens): refine M3…</tspan></text>
-        <text x="496" y="162" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">5d20b94</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Noctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor(cli): streamline…</tspan></text>
-        <text x="496" y="180" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">2f7a118</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">fix(bar): align dynamic i…</tspan></text>
-        <text x="496" y="198" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">9e44d03</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat(qs): add reactive qu…</tspan></text>
-        <text x="496" y="216" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">1b8c652</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Noctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">chore(deps): clean up uti…</tspan></text>
-        <text x="496" y="234" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">a4f9c21</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat(shell): smooth panel…</tspan></text>
-        <text x="496" y="252" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">8c31e0b</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">style(tokens): refine M3…</tspan></text>
-        <text x="496" y="270" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">5d20b94</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Noctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor(cli): streamline…</tspan></text>
-        <text x="496" y="288" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">2f7a118</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">fix(bar): align dynamic i…</tspan></text>
-        <text x="496" y="306" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">9e44d03</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat(qs): add reactive qu…</tspan></text>
-        <text x="496" y="324" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5"><tspan fill="#41CD52">1b8c652</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Noctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">chore(deps): clean up uti…</tspan></text>
+        <text x="490" y="126" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">151a0b2</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">chore: bump version to 1.5.1 and update c…</tspan></text>
+        <text x="490" y="144" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">9f2c8d1</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add dynamic UI scaling support acro…</tspan></text>
+        <text x="490" y="162" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">7e4a310</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor: make settings window sizing scr…</tspan></text>
+        <text x="490" y="180" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">6b1d904</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add check for missing bibata-cursor…</tspan></text>
+        <text x="490" y="198" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">4c8e221</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: defer shell component loading until…</tspan></text>
+        <text x="490" y="216" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">3a5f719</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor: add collapsible sections and an…</tspan></text>
+        <text x="490" y="234" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">2d9b408</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add Material Color Utilities C++ im…</tspan></text>
+        <text x="490" y="252" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">8a1c034</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">Delete setup/state/state.json</tspan></text>
+        <text x="490" y="270" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">5f7e612</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">TTY Crash fixed.</tspan></text>
+        <text x="490" y="288" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">1c4d890</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">Installer hardening &amp; UI fix. Some major…</tspan></text>
+        <text x="490" y="306" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">151a0b2</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">chore: bump version to 1.5.1 and update c…</tspan></text>
+        <text x="490" y="324" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">9f2c8d1</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add dynamic UI scaling support acro…</tspan></text>
+        <text x="490" y="342" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">7e4a310</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor: make settings window sizing scr…</tspan></text>
+        <text x="490" y="360" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">6b1d904</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add check for missing bibata-cursor…</tspan></text>
+        <text x="490" y="378" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">4c8e221</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: defer shell component loading until…</tspan></text>
+        <text x="490" y="396" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">3a5f719</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">refactor: add collapsible sections and an…</tspan></text>
+        <text x="490" y="414" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">2d9b408</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Olvex</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">feat: add Material Color Utilities C++ im…</tspan></text>
+        <text x="490" y="432" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">8a1c034</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">Delete setup/state/state.json</tspan></text>
+        <text x="490" y="450" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">5f7e612</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">TTY Crash fixed.</tspan></text>
+        <text x="490" y="468" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9"><tspan fill="#41CD52">1c4d890</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#79B8FF">Arctyx</tspan><tspan fill="#7D8590"> </tspan><tspan fill="#F0F6FC">Installer hardening &amp; UI fix. Some major…</tspan></text>
       </g>
     </g>
 
     <!-- Terminal Bottom Prompt Bar -->
-    <rect x="488" y="204" width="312" height="20" rx="2" fill="#11161E"/>
-    <text x="496" y="217" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" fill="#41CD52">mhmnr@studio:~$</text>
-    <rect x="606" y="209" width="6" height="9" fill="#41CD52" class="blink"/>
+    <rect x="482" y="204" width="324" height="20" rx="2" fill="#11161E"/>
+    <text x="490" y="217" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" fill="#41CD52">MHMNR@studio:~$</text>
+    <rect x="600" y="209" width="6" height="9" fill="#41CD52" class="blink"/>
 
     <!-- Steaming Coffee Mug (right edge of desk) -->
     <rect x="822" y="235" width="15" height="15" rx="2" fill="#E6EDF3"/>

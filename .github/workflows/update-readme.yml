@@ -2,15 +2,12 @@ name: Update Profile README
 
 on:
   schedule:
-    # Runs every 6 hours to keep commits, stats, languages, and heatmap live
-    - cron: "0 */6 * * *"
+    # Auto-checks every hour: any new public repo, commit, star, or language change
+    # on github.com/MHMNR is automatically added to the README and SVGs.
+    - cron: "0 * * * *"
   workflow_dispatch:
   push:
-    branches: [main, master]
-    paths:
-      - "config.json"
-      - "scripts/generate.py"
-      - ".github/workflows/update-readme.yml"
+    branches: [main, Main, master]
 
 permissions:
   contents: write
@@ -27,10 +24,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate dynamic SVGs and README
+      - name: Generate dynamic SVGs and README from live GitHub API
         env:
-          # Uses built-in GITHUB_TOKEN automatically; add a GH_PAT repo secret
-          # if you also want private-repo contribution counts included.
+          # Built-in GITHUB_TOKEN works automatically for all public repos.
+          # Optionally add a GH_PAT secret to also include private contribution counts.
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate.py
 
@@ -42,6 +39,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No profile changes to commit."
           else
-            git commit -m "chore(readme): update dynamic profile stats [skip ci]"
+            git commit -m "chore(readme): sync live repos and stats [skip ci]"
             git push
           fi

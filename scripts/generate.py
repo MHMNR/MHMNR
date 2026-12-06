@@ -108,7 +108,7 @@ query($login: String!) {
       }
     }
     repositories(
-      first: 30
+      first: 100
       ownerAffiliations: OWNER
       isFork: false
       privacy: PUBLIC
@@ -167,8 +167,9 @@ def load_config() -> dict[str, Any]:
         "status_label": "ARCHITECTING OLVEX",
         "tech_subtitle": "Qt 6 QML · Quickshell · Linux Desktop",
         "transmission_note": "open for QML & systems",
-        "max_featured_repos": 2,
-        "max_commits_on_monitor": 8,
+        "max_featured_repos": 0,
+        "exclude_repos": [],
+        "max_commits_on_monitor": 10,
         "accent_color": "#41CD52",
     }
     if CONFIG_PATH.exists():
@@ -294,6 +295,9 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
     all_commits: list[dict[str, str]] = []
     parsed_repos: list[dict[str, Any]] = []
 
+    excluded = {x.lower() for x in (cfg.get("exclude_repos") or [])}
+    excluded.add(username.lower())  # Skip special profile repo (username/username)
+
     for r in repos_raw:
         total_stars += int(r.get("stargazerCount") or 0)
         edges = (r.get("languages") or {}).get("edges") or []
@@ -316,18 +320,19 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
         prim_name = prim.get("name") or (repo_langs[0]["name"] if repo_langs else "Code")
         prim_color = lang_color(prim_name, prim.get("color"))
 
-        parsed_repos.append({
-            "name": r["name"],
-            "description": r.get("description") or f"{prim_name} repository by @{username}.",
-            "url": r.get("url") or f"https://github.com/{username}/{r['name']}",
-            "stars": int(r.get("stargazerCount") or 0),
-            "primary_lang": prim_name,
-            "primary_color": prim_color,
-            "topics": topics[:3] if topics else [prim_name.lower()],
-            "languages": repo_langs[:4] if repo_langs else [{"name": prim_name, "pct": 100, "color": prim_color}],
-            "pinned": r["name"] in pinned_names,
-            "pushed_at": r.get("pushedAt") or "",
-        })
+        if r["name"].lower() not in excluded:
+            parsed_repos.append({
+                "name": r["name"],
+                "description": r.get("description") or f"{prim_name} repository by @{username}.",
+                "url": r.get("url") or f"https://github.com/{username}/{r['name']}",
+                "stars": int(r.get("stargazerCount") or 0),
+                "primary_lang": prim_name,
+                "primary_color": prim_color,
+                "topics": topics[:3] if topics else [prim_name.lower()],
+                "languages": repo_langs[:4] if repo_langs else [{"name": prim_name, "pct": 100, "color": prim_color}],
+                "pinned": r["name"] in pinned_names,
+                "pushed_at": r.get("pushedAt") or "",
+            })
 
         # Extract recent commits from default branch
         branch = r.get("defaultBranchRef") or {}
@@ -355,8 +360,8 @@ def fetch_live_profile(username: str, token: str, cfg: dict[str, Any]) -> dict[s
 
     # Sort featured repos: pinned first, then stars desc, then pushed_at desc
     parsed_repos.sort(key=lambda r: (r["pinned"], r["stars"], r["pushed_at"]), reverse=True)
-    max_featured = int(cfg.get("max_featured_repos", 2))
-    featured_repos = parsed_repos[:max_featured]
+    max_featured = int(cfg.get("max_featured_repos", 0))
+    featured_repos = parsed_repos if max_featured <= 0 else parsed_repos[:max_featured]
 
     # Language percentages (top 5)
     total_bytes = sum(lang_bytes.values()) or 1
@@ -430,20 +435,20 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
     return {
         "username": cfg["username"],
         "display_name": cfg.get("display_name_override") or "Muhimenur",
-        "bio": cfg.get("bio_override") or "QML developer. Architecting Olvex right now.",
+        "bio": cfg.get("bio_override") or "Hyprland & Qt6/QML developer. Architecting Olvex.",
         "avatar_uri": avatar_uri,
         "followers": 3,
         "total_repos": 2,
-        "total_stars": 3,
-        "total_contributions": 403,
+        "total_stars": 2,
+        "total_contributions": 406,
         "current_streak": 0,
         "longest_streak": 7,
         "featured_repos": [
             {
                 "name": "Olvex",
-                "description": "Modular Qt 6 QML desktop shell built with Quickshell.",
+                "description": "Hyprland desktop shell blending Material 3 Expressive with glassmorphism on Quickshell (Qt6/QML) + C++.",
                 "url": f"https://github.com/{cfg['username']}/Olvex",
-                "stars": 3,
+                "stars": 2,
                 "primary_lang": "QML",
                 "primary_color": "#41CD52",
                 "topics": ["qml", "quickshell", "wayland"],
@@ -454,13 +459,13 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
                 ],
             },
             {
-                "name": "Noctyx",
-                "description": "Python-powered tooling and automation utilities.",
-                "url": f"https://github.com/{cfg['username']}/Noctyx",
+                "name": "Arctyx",
+                "description": "Modular terminal-based post-install setup wizard for Arch Linux with Bash scripts and rollback support.",
+                "url": f"https://github.com/{cfg['username']}/Arctyx",
                 "stars": 0,
                 "primary_lang": "Python",
                 "primary_color": "#4B8BBE",
-                "topics": ["python", "shell"],
+                "topics": ["arch-linux", "python", "bash"],
                 "languages": [
                     {"name": "Python", "pct": 74, "color": "#4B8BBE"},
                     {"name": "Shell", "pct": 26, "color": "#89E051"},
@@ -476,15 +481,18 @@ def load_offline_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
         ],
         "heatmap_cols": heatmap_cols,
         "recent_commits": [
-            {"sha": "a4f9c21", "repo": "Olvex", "message": "feat(shell): smooth panel morph animation"},
-            {"sha": "8c31e0b", "repo": "Olvex", "message": "style(tokens): refine M3 surface containers"},
-            {"sha": "5d20b94", "repo": "Noctyx", "message": "refactor(cli): streamline config loader"},
-            {"sha": "2f7a118", "repo": "Olvex", "message": "fix(bar): align dynamic island pill spacing"},
-            {"sha": "9e44d03", "repo": "Olvex", "message": "feat(qs): add reactive quick-settings tile"},
-            {"sha": "1b8c652", "repo": "Noctyx", "message": "chore(deps): clean up utility scripts"},
+            {"sha": "151a0b2", "repo": "Olvex", "message": "chore: bump version to 1.5.1 and update changelog"},
+            {"sha": "9f2c8d1", "repo": "Olvex", "message": "feat: add dynamic UI scaling support across components"},
+            {"sha": "7e4a310", "repo": "Olvex", "message": "refactor: make settings window sizing screen-aware"},
+            {"sha": "6b1d904", "repo": "Olvex", "message": "feat: add check for missing bibata-cursor-theme-bin"},
+            {"sha": "4c8e221", "repo": "Olvex", "message": "feat: defer shell component loading until setup check"},
+            {"sha": "3a5f719", "repo": "Olvex", "message": "refactor: add collapsible sections and animations"},
+            {"sha": "2d9b408", "repo": "Olvex", "message": "feat: add Material Color Utilities C++ implementation"},
+            {"sha": "8a1c034", "repo": "Arctyx", "message": "Delete setup/state/state.json"},
+            {"sha": "5f7e612", "repo": "Arctyx", "message": "TTY Crash fixed."},
+            {"sha": "1c4d890", "repo": "Arctyx", "message": "Installer hardening & UI fix. Some major bug fixed."},
         ],
     }
-
 
 def _hex_brightness(hex_color: str) -> float:
     h = hex_color.lstrip("#")
@@ -600,11 +608,15 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
         y_base = copy_idx * total_block_h
         for i, c in enumerate(commits):
             cy = 126 + y_base + i * row_h
-            sha = esc(c["sha"][:7])
-            repo_tag = esc(truncate(c["repo"], 9))
-            msg = esc(truncate(c["message"], 26))
+            sha_raw = c["sha"][:7]
+            repo_raw = truncate(c["repo"], 11)
+            # Fill the full 312px terminal width (~56 monospace chars at 9px)
+            msg_budget = max(18, 56 - len(sha_raw) - len(repo_raw) - 2)
+            sha = esc(sha_raw)
+            repo_tag = esc(repo_raw)
+            msg = esc(truncate(c["message"], msg_budget))
             commit_lines.append(
-                f'        <text x="496" y="{cy}" font-family="{FONT_MONO}" font-size="9.5">'
+                f'        <text x="490" y="{cy}" font-family="{FONT_MONO}" font-size="9">'
                 f'<tspan fill="{accent}">{sha}</tspan>'
                 f'<tspan fill="{C_SUBTLE}"> </tspan>'
                 f'<tspan fill="#79B8FF">{repo_tag}</tspan>'
@@ -626,7 +638,7 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
       <circle cx="{gx_c}" cy="{gy_c}" r="24"/>
     </clipPath>
     <clipPath id="termClip">
-      <rect x="488" y="112" width="312" height="90"/>
+      <rect x="482" y="112" width="324" height="90"/>
     </clipPath>
   </defs>
 
@@ -771,17 +783,17 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     <polygon points="447,208 471,208 467,194 451,194" fill="{C_WARM}"/>
 
     <!-- Ultrawide Code Monitor (x=462..834, y=80..232) -->
-    <rect x="480" y="80" width="328" height="152" rx="8" fill="#2A3342"/>
-    <rect x="488" y="88" width="312" height="136" rx="4" fill="#0D1117"/>
+    <rect x="474" y="80" width="340" height="152" rx="8" fill="#2A3342"/>
+    <rect x="482" y="88" width="324" height="136" rx="4" fill="#0D1117"/>
     <!-- Monitor Stand -->
     <rect x="638" y="232" width="20" height="14" fill="#303A4A"/>
     <rect x="614" y="244" width="68" height="6" rx="2" fill="#3B475C"/>
 
     <!-- Terminal Header Bar inside Monitor -->
-    <rect x="488" y="88" width="312" height="22" rx="4" fill="#151B23"/>
-    <circle cx="502" cy="99" r="3.5" fill="{accent}" class="status-pulse"/>
-    <text x="513" y="102.5" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{C_MUTED}">$ git log --all --oneline</text>
-    <text x="790" y="102.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{C_SUBTLE}">live feed</text>
+    <rect x="482" y="88" width="324" height="22" rx="4" fill="#151B23"/>
+    <circle cx="496" cy="99" r="3.5" fill="{accent}" class="status-pulse"/>
+    <text x="507" y="102.5" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{C_MUTED}">$ git log --all --oneline</text>
+    <text x="798" y="102.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{C_SUBTLE}">live feed</text>
 
     <!-- Vertically Scrolling Commit Messages -->
     <g clip-path="url(#termClip)">
@@ -791,9 +803,9 @@ def build_hero_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     </g>
 
     <!-- Terminal Bottom Prompt Bar -->
-    <rect x="488" y="204" width="312" height="20" rx="2" fill="#11161E"/>
-    <text x="496" y="217" font-family="{FONT_MONO}" font-size="9.5" fill="{accent}">{username}@studio:~$</text>
-    <rect x="606" y="209" width="6" height="9" fill="{accent}" class="blink"/>
+    <rect x="482" y="204" width="324" height="20" rx="2" fill="#11161E"/>
+    <text x="490" y="217" font-family="{FONT_MONO}" font-size="9.5" fill="{accent}">{username}@studio:~$</text>
+    <rect x="600" y="209" width="6" height="9" fill="{accent}" class="blink"/>
 
     <!-- Steaming Coffee Mug (right edge of desk) -->
     <rect x="822" y="235" width="15" height="15" rx="2" fill="#E6EDF3"/>
@@ -899,10 +911,16 @@ def _pixel_emblem(name: str, color: str) -> str:
 
 def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
     accent = cfg.get("accent_color", "#41CD52")
-    repos = data["featured_repos"][:2]
+    repos = data["featured_repos"]
+    card_h, row_gap = 196, 16
+    num_rows = max(1, math.ceil(len(repos) / 2))
+    total_h = 36 + num_rows * card_h + max(0, num_rows - 1) * row_gap + 4
     cards = []
     for idx, repo in enumerate(repos):
-        tx = 0 if idx == 0 else 448
+        col = idx % 2
+        row = idx // 2
+        tx = 0 if col == 0 else 448
+        ty = 36 + row * (card_h + row_gap)
         l1, l2 = wrap_two_lines(repo["description"], 31)
         donut = _donut_segments(368, 72, 24, repo["languages"])
         emblem = _pixel_emblem(repo["name"], repo["primary_color"])
@@ -924,7 +942,7 @@ def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
             px += pw + 8
         pills_svg = "\n".join(pills)
 
-        cards.append(f'''  <g transform="translate({tx}, 36)">
+        cards.append(f'''  <g transform="translate({tx}, {ty})">
     <rect x="0" y="0" width="432" height="196" rx="16" fill="{C_SURFACE}"/>
 
     <g transform="translate(24, 24)" class="pixel-pulse">
@@ -956,7 +974,7 @@ def build_projects_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
   </g>''')
 
     repo_word = "repository" if data["total_repos"] == 1 else "repositories"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 236" width="880" height="236" role="img" aria-label="Featured GitHub Projects">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 {total_h}" width="880" height="{total_h}" role="img" aria-label="Featured GitHub Projects">
   <style>
     .ring-anim {{ animation: ringFade 1.1s ease-out both; }}
     .pixel-pulse {{ animation: pixPulse 3.4s ease-in-out infinite; }}
@@ -1089,7 +1107,7 @@ def build_transmission_svg(data: dict[str, Any], cfg: dict[str, Any]) -> str:
 def build_readme_md(data: dict[str, Any]) -> str:
     username = data["username"]
     repo_links = "\n  &nbsp;&middot;&nbsp;\n  ".join(
-        f'<a href="{r["url"]}">{esc(r["name"])}</a>' for r in data["featured_repos"][:2]
+        f'<a href="{r["url"]}">{esc(r["name"])}</a>' for r in data["featured_repos"]
     )
     return f'''<div align="center">
 

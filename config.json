@@ -1,11 +1,12 @@
 {
-  "username": "mhmnr",
+  "username": "MHMNR",
   "display_name_override": "",
-  "bio_override": "",
-  "status_label": "ARCHITECTING OLVEX",
-  "tech_subtitle": "Qt 6 QML · Quickshell · Linux Desktop",
-  "transmission_note": "open for QML & systems",
-  "max_featured_repos": 2,
-  "max_commits_on_monitor": 8,
+  "bio_override": "Hyprland & Qt6/QML developer. Working on Olvex.",
+  "status_label": "WORKING ON OLVEX",
+  "tech_subtitle": "Qt 6 QML · Quickshell · Hyprland · Arch Linux",
+  "transmission_note": "open for QML & Linux systems",
+  "max_featured_repos": 0,
+  "exclude_repos": [],
+  "max_commits_on_monitor": 10,
   "accent_color": "#41CD52"
 }
