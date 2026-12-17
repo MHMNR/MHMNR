@@ -36,10 +36,10 @@
 
     <g class="ring-anim">
       <circle cx="368" cy="72" r="24" fill="none" stroke="#232B38" stroke-width="6.5"/>
-      <circle cx="368" cy="72" r="24" fill="none" stroke="#41CD52" stroke-width="6.5" stroke-dasharray="103.56 47.24" stroke-dashoffset="-0.00" transform="rotate(-90 368 72)"/>
-      <circle cx="368" cy="72" r="24" fill="none" stroke="#F34B7D" stroke-width="6.5" stroke-dasharray="16.10 134.70" stroke-dashoffset="-105.56" transform="rotate(-90 368 72)"/>
-      <circle cx="368" cy="72" r="24" fill="none" stroke="#4B8BBE" stroke-width="6.5" stroke-dasharray="10.06 140.73" stroke-dashoffset="-123.65" transform="rotate(-90 368 72)"/>
-      <circle cx="368" cy="72" r="24" fill="none" stroke="#F1E05A" stroke-width="6.5" stroke-dasharray="5.54 145.26" stroke-dashoffset="-135.72" transform="rotate(-90 368 72)"/>
+      <circle cx="368" cy="72" r="24" fill="none" stroke="#41CD52" stroke-width="6.5" stroke-dasharray="109.59 41.21" stroke-dashoffset="-0.00" transform="rotate(-90 368 72)"/>
+      <circle cx="368" cy="72" r="24" fill="none" stroke="#F34B7D" stroke-width="6.5" stroke-dasharray="14.59 136.21" stroke-dashoffset="-111.59" transform="rotate(-90 368 72)"/>
+      <circle cx="368" cy="72" r="24" fill="none" stroke="#4B8BBE" stroke-width="6.5" stroke-dasharray="8.56 142.24" stroke-dashoffset="-128.18" transform="rotate(-90 368 72)"/>
+      <circle cx="368" cy="72" r="24" fill="none" stroke="#F1E05A" stroke-width="6.5" stroke-dasharray="5.54 145.26" stroke-dashoffset="-138.73" transform="rotate(-90 368 72)"/>
       <text x="368" y="76" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10" font-weight="700" fill="#F0F6FC">QML</text>
     </g>
 
